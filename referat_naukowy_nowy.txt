@@ -1,0 +1,50 @@
+STEROWNIK SILNIKA ANTENY RADIOTELESKOPU
+Referat naukowy
+
+Autor: Aleks Czarnecki
+
+================================================================================
+STRESZCZENIE
+================================================================================
+
+Niniejszy referat przedstawia kompleksowy system sterowania pozycją anteny radioteleskopu, opracowany z wykorzystaniem protokołu SPID oraz biblioteki Hamlib (rotctl). System został zaprojektowany jako zaawansowane rozwiązanie umożliwiające precyzyjne pozycjonowanie silnika anteny w dwóch osiach: azymutu (0-360°) oraz elewacji (0-90°), z dokładnością do 0.1 stopnia.
+
+Głównym celem projektu było stworzenie uniwersalnego sterownika, który łączy możliwości komunikacji z fizycznymi kontrolerami SPID MD-01/02/03 z zaawansowanymi funkcjami astronomicznymi, takimi jak automatyczne śledzenie ciał niebieskich. System wykorzystuje architekturę wielowarstwową, gdzie warstwa sterownika silnika (RotctlMotorDriver) komunikuje się z fizycznym sprzętem poprzez standardowy protokół rotctl, warstwa kontrolera anteny (AntennaController) zarządza pozycjonowaniem i kalibracją, a warstwa API REST (FastAPI) umożliwia zdalne sterowanie i monitorowanie przez interfejs webowy.
+
+Istotnym elementem systemu jest kalkulator astronomiczny oparty na bibliotece PyEphem, który umożliwia obliczanie pozycji Słońca, Księżyca, planet oraz gwiazd w czasie rzeczywistym. Funkcja ta pozwala na automatyczne śledzenie wybranych obiektów niebieskich z ciągłą aktualizacją pozycji anteny. System uwzględnia lokalizację obserwatora (szerokość i długość geograficzna, wysokość n.p.m.) oraz aktualny czas, co zapewnia wysoką precyzję obliczeń efemeryd.
+
+W ramach projektu zaimplementowano również kompleksowy system zarządzania kalibracją, który pozwala na trwałe przechowywanie offsetów azymutu i elewacji w formacie JSON. Parametry kalibracji obejmują nie tylko offsety pozycji, ale także limity mechaniczne anteny oraz maksymalne prędkości ruchu w obu osiach. Rozwiązanie to umożliwia dostosowanie systemu do specyficznych wymagań konkretnej instalacji bez konieczności modyfikacji kodu źródłowego.
+
+System bezpieczeństwa stanowi kluczowy aspekt projektu. Zaimplementowano wielopoziomową ochronę obejmującą walidację pozycji względem limitów mechanicznych, kontrolę prędkości ruchu oraz funkcję awaryjnego zatrzymania (emergency stop). Każda komenda ruchu jest weryfikowana przed wykonaniem, a przekroczenie dopuszczalnych zakresów powoduje wygenerowanie wyjątku SafetyError i przerwanie operacji.
+
+Architektura systemu została zaprojektowana z myślą o elastyczności i testowalności. Oprócz sterownika komunikującego się z rzeczywistym sprzętem (RotctlMotorDriver), system zawiera symulator (SimulatedMotorDriver), który umożliwia pełne testowanie wszystkich funkcjonalności bez fizycznego dostępu do kontrolera SPID. Symulator odwzorowuje zachowanie prawdziwego silnika, włącznie z symulacją czasów ruchu i osiągania pozycji docelowych.
+
+Interfejs programistyczny (API) systemu został zrealizowany zgodnie ze standardem REST, z wykorzystaniem frameworka FastAPI. Udostępnia on szereg endpointów umożliwiających połączenie z anteną, odczyt statusu, ustawienie pozycji, śledzenie obiektów astronomicznych, zatrzymanie ruchu oraz zarządzanie kalibracją. Dodatkowo system oferuje nowoczesny interfejs webowy, który pozwala na intuicyjne sterowanie anteną z poziomu przeglądarki internetowej.
+
+Przedstawiony sterownik silnika anteny radioteleskopu stanowi kompletne rozwiązanie integrujące komunikację sprzętową, obliczenia astronomiczne, system bezpieczeństwa oraz zdalny dostęp przez API. Modułowa architektura systemu umożliwia łatwą rozbudowę o dodatkowe funkcjonalności oraz adaptację do różnych typów kontrolerów i anten. Projekt został zaimplementowany w języku Python 3.11+ z wykorzystaniem asynchronicznych wzorców programowania, co zapewnia responsywność systemu nawet przy długotrwałych operacjach ruchu anteny.
+
+================================================================================
+PARAMETRY TECHNICZNE
+================================================================================
+
+Zakres azymutu: 0° - 360°
+Zakres elewacji: 0° - 90°
+Dokładność pozycjonowania: 0.1°
+Prędkość transmisji: 115200 baud
+Protokół komunikacji: SPID przez rotctl (Hamlib)
+Obsługiwane kontrolery: SPID MD-01, MD-02, MD-03
+Model rotctl: 903 (SPID MD-03 ROT2 mode)
+
+================================================================================
+FUNKCJONALNOŚCI
+================================================================================
+
+Precyzyjne pozycjonowanie w dwóch osiach (azymut i elewacja)
+Kalkulator astronomiczny z obsługą PyEphem
+Automatyczne śledzenie obiektów niebieskich (Słońce, Księżyc, planety, gwiazdy)
+REST API Server z nowoczesnym interfejsem webowym (FastAPI)
+Zarządzanie kalibracją z trwałym przechowywaniem w JSON
+Monitorowanie pozycji w czasie rzeczywistym
+System bezpieczeństwa z limitami mechanicznymi
+Funkcja awaryjnego zatrzymania (emergency stop)
+Tryb symulatora do testów bez fizycznego sprzętu
